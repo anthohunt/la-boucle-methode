@@ -31,14 +31,14 @@ C'est une page statique (HTML + JavaScript, thème clair et sombre, lisible sur 
 
 ```bash
 cd skills/dashboard-boucle
-python3 donnees-exemple/generer-donnees.py /tmp/exemple          # jeu synthétique (bibliothèque fictive)
-cd modele
-DASH_MOTEUR=/tmp/exemple/etat-boucle DASH_DIR=/tmp/exemple/tableau python3 generer.py
-# -> /tmp/exemple/tableau/index.html
-DASH_MOTEUR=… DASH_DIR=… python3 etat-passe.py                    # facultatif : etat-passe.json relu par la page toutes les 30 s
+EX=$(mktemp -d)
+python3 donnees-exemple/generer-donnees.py "$EX"                  # jeu synthétique (bibliothèque fictive)
+DASH_MOTEUR="$EX/etat-boucle" DASH_DIR="$EX/tableau" python3 modele/generer.py
+# -> $EX/tableau/index.html et etat-passe.json
+python3 -m http.server --bind 127.0.0.1 -d "$EX/tableau" 8000     # http://127.0.0.1:8000/ (local seulement : la page n'a pas d'authentification)
 ```
 
-Pour un vrai chantier : copier `modele/dashboard.config.example.json` dans le dossier du tableau sous le nom `dashboard.config.json` et l'adapter (catégories, unité, tailles) ; pointer `DASH_MOTEUR` vers le dossier d'état de la boucle ; relancer `generer.py` (toutes les 5 minutes) et `etat-passe.py` (toutes les minutes). Le détail des fichiers lus et des réglages est dans `modele/LISEZMOI.md`.
+Pour un vrai chantier : copier `modele/dashboard.config.example.json` dans le dossier du tableau sous le nom `dashboard.config.json` et l'adapter (catégories, unité, tailles) ; pointer `DASH_MOTEUR` vers le dossier d'état de la boucle ; relancer `generer.py` (toutes les 5 minutes ; il écrit aussi `etat-passe.json`) et, pour suivre une passe en direct, `etat-passe.py` (toutes les minutes). Le détail des fichiers lus et des réglages est dans `modele/LISEZMOI.md`.
 
 ## Limites à connaître
 
