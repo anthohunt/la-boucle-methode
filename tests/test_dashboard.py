@@ -53,6 +53,14 @@ class DashboardEndToEnd(unittest.TestCase):
                 if line.strip():
                     json.loads(line)
 
+    def test_committed_example_data_matches_generator(self):
+        committed = GEN_DATA.parent
+        for f in sorted(self.demo.rglob("*")):
+            if f.is_file():
+                rel = f.relative_to(self.demo)
+                with self.subTest(file=str(rel)):
+                    self.assertEqual((committed / rel).read_bytes(), f.read_bytes())
+
     def test_generer_writes_page_with_injected_data(self):
         r = run(["generer.py"], env=self.env, cwd=MODELE)
         self.assertEqual(r.returncode, 0, r.stderr)

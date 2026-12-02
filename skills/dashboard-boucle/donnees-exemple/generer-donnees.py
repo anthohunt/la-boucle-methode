@@ -86,7 +86,7 @@ def mesure(tag, jeu, moy, n, t, vit=3.1, tok=410, vs=None):
     return o
 
 
-mesure(P + "dep-ex", "examen", 28.0, 240, "2030-03-01T09:00:00Z")
+mesure(P + "dep-ex", "examen", 28.0, 240, "2030-03-01 09:00:00Z")
 
 # ---------------------------------------------------------------- l'arbre, passe par passe
 arbre, gestes, strategies, audits, examens = [], {}, [], [], []
