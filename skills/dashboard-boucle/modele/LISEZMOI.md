@@ -30,6 +30,7 @@ Dans `DASH_MOTEUR` :
 • `journal-wf-etat.json` : `champion` (`tag`, `vec`, `entrainement`, `verification`), `examens` (un par passe : `essai`, `tag`, `examen`, `delta`, `gagnes`, `perdus`, `recorrection`, `verification`, `verdict` = `nouvelle meilleure version` ou `echec examen`), `n1` (cycle en cours : `tour`, `phase`, `palier`).
 • `gestes/<tag>.json` : `titre`, `description`, `famille`, `journal` (`probleme`, `idee`, `attendu`).
 • `strategies.jsonl`, `audits-erreurs.jsonl`, `propositions*.jsonl` : textes d'une passe.
+• `donnees/COURANT.txt` et `ref/exemples-entrainement-lot01.jsonl` (facultatifs) : servent seulement à compter les cas d'entraînement quand `tailles.entrainement` n'est pas réglé.
 
 Dans `DASH_DIR` :
 • `resultats-moteur.jsonl` : une ligne par mesure : `tag`, `ok`, `jeu`, `sealed_moy`, `sealed` (par catégorie), `n`, `vitesse`, `tokens`, `vs_parent`.

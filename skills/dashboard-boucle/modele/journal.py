@@ -630,7 +630,7 @@ def entrainement_graphe(passes):
             x["titre"] = fr(x["_o"].get("changement") or "") or "essai"
             del x["_o"]
         jeux = {x["jeu"] for x in ap}
-        nom = "nuit invalidée" if "nuit-invalidee" in ch else "archive"
+        nom = "archive invalidée" if "invalidee" in ch else "archive"
         if len(jeux) == 1 and all(jeu_ok(x["jeu"], x["t"]) for x in ap):
             for x in ap:
                 x["archive"] = nom

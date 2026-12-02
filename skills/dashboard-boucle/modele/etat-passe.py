@@ -334,7 +334,7 @@ def main():
     except Exception: courant = ""
     TAILLE = {"complet": T_EXA, "verification": T_VER, "entrainement": T_ENT or ((_n(M + "ref/exemples-entrainement-lot01.jsonl") + _n(M + "donnees/" + courant)) or None)}
     # UNE barre par mesure en cours, nommee en francais (« Branche 2 : consigne corrigee... »), et sous chaque barre
-    # les 4 POSTES : combien de cas chacun a notes pour CETTE mesure, et s'il a un paquet en cours (file dynamique du juge :
+    # les POSTES (machines de mesure) : combien de cas chacun a notes pour CETTE mesure, et s'il a un paquet en cours (file dynamique du juge :
     # progres_juge.par_poste / en_cours, postes_etat).
     POSTES = mesures.get("postes") or []
     PE = mesures.get("postes_etat") or {}
@@ -440,7 +440,7 @@ def main():
         if e["id"] in POUR and e["etat"] == "encours":
             q = [x for x in en_mesure if x["graine"] in POUR[e["id"]]]
             if q: e["progres"] = q
-    # run arrete -> plus aucune etape « en cours » cote moteur ; PILOTAGE MANUEL (pilotage.json, ecrit par le manager) :
+    # run arrete -> plus aucune etape « en cours » cote moteur ; PILOTAGE MANUEL (pilotage.json, ecrit a la main par l'operateur) :
     # {"annonce": "...", "etapes": {"id": "fait|encours|avenir|inutile"}} applique par-dessus (ex. examen lance a la main).
     if fini:
         for e in sortie:
