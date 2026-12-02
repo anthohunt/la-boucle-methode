@@ -37,9 +37,18 @@ ETAPES = [
     ("recorrection", 2, "Recorrection", "Mêmes cas, autres postes", r"^(lance|attend) recorrection|^audit [a-z]+\d"),
     ("verification", 2, "Vérification", "Lot jamais utilisé pour choisir", r"^(lance|attend) lot de verification"),
     ("decision_n2", 2, "Nouvelle meilleure ?", "+5 à l'examen et à la recorrection", r"^$^"),
-    ("methode", 2, "Réflexion niveau 2", "Après 2 échecs : propositions, pause", r"^"),
+    ("methode", 2, "Réflexion niveau 2", "Après 2 échecs : propositions, pause", r"^(niveau ?2|reflexion niveau|methode|propositions?)\b"),
     ("memoire", 0, "Mémoire", "État et journal sauvés", r"^(sauve|journal|signale|note|hypoth|memoire)"),
 ]
+
+
+def classer(label):
+    """id de l'etape a laquelle appartient un label du moteur ; "autres" si aucune regle ne correspond."""
+    lb = re.sub(r" t\d+( \(essai \d\))?$", "", label)
+    for k, _, _, _, rx in ETAPES:
+        if re.search(rx, label) or re.search(rx, lb):
+            return k
+    return "autres"
 
 
 def _chantier():
@@ -171,12 +180,8 @@ def main():
       etapes = {k: {"id": k, "niveau": nv, "titre": ti, "desc": de, "agents": []} for k, nv, ti, de, _ in ETAPES}
       autres = {"id": "autres", "niveau": 0, "titre": "Autres", "desc": "Étapes non classées", "agents": []}
       for x in lignes:
-          lb = re.sub(r" t\d+( \(essai \d\))?$", "", x["label"])
-          cible = autres
-          for k, _, _, _, rx in ETAPES:
-              if re.search(rx, x["label"]) or re.search(rx, lb):
-                  cible = etapes[k]
-                  break
+          k = classer(x["label"])
+          cible = etapes[k] if k in etapes else autres
           info = agent_info(d, x["agent"]) if x["agent"] else {}
           fait = x["resultat"].get("fait") if isinstance(x["resultat"], dict) else None
           cible["agents"].append({

@@ -97,5 +97,32 @@ class RenameMachines(unittest.TestCase):
                              {"gpu1": "Station A", "l": ["Station A", "gpu12"]})
 
 
+class StepClassification(unittest.TestCase):
+    """Each engine label lands in the right dashboard step (regression: a catch-all pattern swallowed them)."""
+
+    def classify(self, labels):
+        code = ("import importlib.util, json, sys;"
+                "s = importlib.util.spec_from_file_location('ep', 'etat-passe.py');"
+                "m = importlib.util.module_from_spec(s); s.loader.exec_module(m);"
+                "print(json.dumps([m.classer(l) for l in json.loads(sys.argv[1])]))")
+        with tempfile.TemporaryDirectory() as t:
+            r = run(["-c", code, json.dumps(labels)],
+                    env={"DASH_DIR": t + "/", "DASH_MOTEUR": t + "/", "DASH_TRANSCRIPTS": ""}, cwd=MODELE)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)
+
+    def test_labels(self):
+        cases = {
+            "lance examen t3": "examen",
+            "geste 2 t1": "essais",
+            "sauve etat t3": "memoire",
+            "journal t2": "memoire",
+            "niveau 2 t4": "methode",
+            "propositions t4": "methode",
+            "label inconnu": "autres",
+        }
+        self.assertEqual(dict(zip(cases, self.classify(list(cases)))), cases)
+
+
 if __name__ == "__main__":
     unittest.main()
