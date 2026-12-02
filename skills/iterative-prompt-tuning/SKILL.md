@@ -9,9 +9,9 @@ Application de la boucle « modifier, mesurer, garder ou jeter » (inspirée de 
 
 ## Quand l'utiliser
 
-• Régler une consigne sur un jeu étiqueté (50 exemples ou plus), avec un score mesurable (exactitude, F1, accord avec des verdicts humains), un tour de moins de 30 minutes.
-• Le score oscille d'un tour à l'autre, ou des régressions apparaissent.
-• On s'apprête à ajouter une exception pour un cas précis (un expéditeur, un sujet) : s'arrêter et appliquer ce skill.
+- Régler une consigne sur un jeu étiqueté (50 exemples ou plus), avec un score mesurable (exactitude, F1, accord avec des verdicts humains), un tour de moins de 30 minutes.
+- Le score oscille d'un tour à l'autre, ou des régressions apparaissent.
+- On s'apprête à ajouter une exception pour un cas précis (un expéditeur, un sujet) : s'arrêter et appliquer ce skill.
 
 Ne pas l'utiliser pour une consigne écrite d'un coup sans boucle, sans score chiffré, ou quand le besoin n'est pas encore défini. Pour une optimisation complète avec jeu scellé, voir `autoresearch-loop`.
 
@@ -48,12 +48,12 @@ Ne pas l'utiliser pour une consigne écrite d'un coup sans boucle, sans score ch
 
 ## Erreurs fréquentes
 
-• Mesurer sur l'entraînement seul : chiffres toujours trop beaux.
-• Plusieurs changements par tour.
-• Mettre l'exemple raté en liste blanche : résout CE cas, casse la généralisation.
-• Viser 100 % : pour un petit modèle sur une classification subjective, le plafond sans personnalisation ni ajustement fin se situe souvent autour de 85 à 92 %.
-• Garder une consigne moins bonne en espérant que le tour suivant la rattrape : annuler d'abord, itérer depuis le meilleur état.
-• Ne pas tenir le journal : on refait les expériences ratées.
+- Mesurer sur l'entraînement seul : chiffres toujours trop beaux.
+- Plusieurs changements par tour.
+- Mettre l'exemple raté en liste blanche : résout CE cas, casse la généralisation.
+- Viser 100 % : pour un petit modèle sur une classification subjective, le plafond sans personnalisation ni ajustement fin se situe souvent autour de 85 à 92 %.
+- Garder une consigne moins bonne en espérant que le tour suivant la rattrape : annuler d'abord, itérer depuis le meilleur état.
+- Ne pas tenir le journal : on refait les expériences ratées.
 
 ## Exemple illustratif
 
