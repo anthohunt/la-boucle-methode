@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this method or its dashboard, please cite it as below."
+title: "La boucle: the method, as Claude Code skills"
+authors:
+  - family-names: Hunt
+    given-names: Anthony
+repository-code: "https://github.com/anthohunt/la-boucle-methode"
+url: "https://ingevision.cloud/?lang=en&p=boucle"
+license: Apache-2.0
+type: software
