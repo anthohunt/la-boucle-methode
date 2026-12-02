@@ -80,13 +80,13 @@ def agent_info(d, aid):
     f = os.path.join(d, "agent-%s.jsonl" % aid)
     info = {"debut": None, "fin": None, "demande": "", "modele": None}
     try:
-        meta = json.load(open(os.path.join(d, "agent-%s.meta.json" % aid)))
+        meta = json.load(open(os.path.join(d, "agent-%s.meta.json" % aid), encoding="utf-8"))
         info["modele"] = meta.get("model")
     except Exception:
         pass
     try:
         users = []
-        for l in open(f):
+        for l in open(f, encoding="utf-8"):
             o = json.loads(l)
             t = ts(o.get("timestamp", ""))
             if t:
@@ -132,13 +132,13 @@ def main():
             sys_ = __import__("sys"); sys_.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import journal as J; doc["histoire"] = J.histoire()
         except Exception as ex:
             doc["histoire"] = {"erreur": str(ex)[:200], "passes": []}
-        json.dump(doc, open(OUT + ".tmp", "w"), ensure_ascii=False); os.replace(OUT + ".tmp", OUT)
+        json.dump(doc, open(OUT + ".tmp", "w", encoding="utf-8"), ensure_ascii=False); os.replace(OUT + ".tmp", OUT)
         return
     d = runs[-1]
     run = os.path.basename(d)
     lignes, fini = [], None
     lab = {}
-    for l in open(os.path.join(d, "journal.jsonl")):
+    for l in open(os.path.join(d, "journal.jsonl"), encoding="utf-8"):
         try:
             o = json.loads(l)
         except Exception:
@@ -156,13 +156,13 @@ def main():
     wfs = sorted([w for B in BASES for w in glob.glob(B + "/*/workflows/%s*.json" % run.split("-")[0])], key=os.path.getmtime)
     # un statut TERMINAL du workflow (arrete a la main, fini, en echec) vaut tout de suite
     try:
-        _st = json.load(open(wfs[-1])).get("status") if wfs else None
+        _st = json.load(open(wfs[-1], encoding="utf-8")).get("status") if wfs else None
         if _st in ("killed", "completed", "failed", "cancelled"): fini = _st
     except Exception:
         pass
     if wfs and time.time() - max(os.stat(f).st_mtime for f in glob.glob(d + "/*")) > 900:   # le plus recent seulement, et seulement si plus rien ne bouge
         try:
-            st = json.load(open(wfs[-1])).get("status")
+            st = json.load(open(wfs[-1], encoding="utf-8")).get("status")
             if st and st not in ("running", "pending"):
                 fini = st
         except Exception:
@@ -217,23 +217,23 @@ def main():
     sortie = construire(lignes)
     etat = {}
     try:
-        etat = json.load(open(M + "journal-wf-etat.json"))
+        etat = json.load(open(M + "journal-wf-etat.json", encoding="utf-8"))
     except Exception:
         pass
     mesures = {}
     try:
-        mesures = json.load(open(reglages.DIR + "mesures-live.json"))
+        mesures = json.load(open(reglages.DIR + "mesures-live.json", encoding="utf-8"))
     except Exception:
         pass
     ch = etat.get("champion") or {}
     tours = [int(m) for x in lignes for m in re.findall(r" t(\d+)", x["label"])]
     for mm in (mesures.get("mesures") or []):
         try:
-            g = json.load(open(M + "gestes/%s.json" % mm["tag"]))
+            g = json.load(open(M + "gestes/%s.json" % mm["tag"], encoding="utf-8"))
             mm["titre"], mm["description"] = g.get("titre"), g.get("description")
         except Exception:
             pass
-    try: LIB = json.load(open(reglages.DIR + "libelles.json"))
+    try: LIB = json.load(open(reglages.DIR + "libelles.json", encoding="utf-8"))
     except Exception: LIB = {}
     try: PREF = _chantier().get("prefixe") or ""
     except Exception: PREF = ""
@@ -250,7 +250,7 @@ def main():
     hp = HP.get(T) or {}
     n1 = etat.get("n1") if isinstance(etat.get("n1"), dict) and etat["n1"].get("tour") == T else {}
     ph = n1.get("phase") or ""
-    try: RS = json.load(open(reglages.DIR + "resumes-journal.json"))
+    try: RS = json.load(open(reglages.DIR + "resumes-journal.json", encoding="utf-8"))
     except Exception: RS = {}
     def f1(x): return ("%.1f" % x).replace(".", ",") if isinstance(x, (int, float)) else "?"
     ess = hp.get("arbre") or []
@@ -340,7 +340,7 @@ def main():
     def _n(f):
         try: return sum(1 for l in open(f, encoding="utf-8") if l.strip())
         except Exception: return 0
-    try: courant = open(M + "donnees/COURANT.txt").read().strip()
+    try: courant = open(M + "donnees/COURANT.txt", encoding="utf-8").read().strip()
     except Exception: courant = ""
     TAILLE = {"complet": T_EXA, "verification": T_VER, "entrainement": T_ENT or ((_n(M + "ref/exemples-entrainement-lot01.jsonl") + _n(M + "donnees/" + courant)) or None)}
     # UNE barre par mesure en cours, nommee en francais (« Branche 2 : consigne corrigee... »), et sous chaque barre
@@ -406,7 +406,7 @@ def main():
         titre = tete.get("titre")
         for tt in (t, re.sub(r"p\d+$", "", t)):   # branche relancee (suffixe p1) -> titre de l'original
             try:
-                titre = titre or json.load(open(M + "gestes/%s.json" % tt)).get("titre")
+                titre = titre or json.load(open(M + "gestes/%s.json" % tt, encoding="utf-8")).get("titre")
             except Exception:
                 pass
         nom, passe = nom_mesure(t, gr, titre)
@@ -457,7 +457,7 @@ def main():
             if e["etat"] == "encours": e["etat"] = "fait"
     annonce = None
     try:
-        pil = json.load(open(reglages.DIR + "pilotage.json"))
+        pil = json.load(open(reglages.DIR + "pilotage.json", encoding="utf-8"))
         if pil.get("run") in (None, run):
             annonce = pil.get("annonce")
             for e in sortie:
@@ -472,7 +472,7 @@ def main():
            "champion": {"tag": ch.get("tag"), "mesures": ch.get("mesures")}, "etapes": sortie, "mesures": mesures}
     tmp = OUT + ".tmp"
     from noms_postes import renommer
-    open(tmp, "w").write(renommer(json.dumps(doc, ensure_ascii=False)))
+    open(tmp, "w", encoding="utf-8").write(renommer(json.dumps(doc, ensure_ascii=False)))
     os.replace(tmp, OUT)
 
 if __name__ == "__main__":
