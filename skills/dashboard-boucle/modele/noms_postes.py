@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """noms_postes.py - renomme a l'ecran les machines de mesure (codes internes -> noms lisibles).
 
 Table dans `dashboard.config.json`, cle "noms_postes" : {"code": "nom affiche"}. Sans table, rien n'est renomme.

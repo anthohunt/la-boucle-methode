@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """End-to-end tests of the dashboard generator on the synthetic example data.
 
 Standard library only: run with `python3 -m unittest discover -s tests -v`.

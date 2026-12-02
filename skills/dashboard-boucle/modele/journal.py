@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """journal.py — HISTOIRE PERSISTANTE de la boucle.
 
 Construit, a partir des SEULS fichiers persistants du moteur (jamais des transcriptions d'un run) :

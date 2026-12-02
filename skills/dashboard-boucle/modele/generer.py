@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """generer.py - écrit le tableau de bord de la boucle (index.html + etat-passe.json) dans DASH_DIR.
 
 Toute l'histoire (départ, passes, essais, meilleure version, cible) vient de journal.py, qui ne lit que les

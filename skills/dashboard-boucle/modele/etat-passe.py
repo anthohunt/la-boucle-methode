@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """etat-passe.py — etapes des DEUX NIVEAUX (entrainement autonome puis examen). Ecrit <DASH_DIR>/etat-passe.json : ou en est la passe de la boucle, etape par etape.
 Lit le dernier run Workflow du moteur (journal + transcript de chaque agent). A lancer chaque minute (cron, minuteur systemd ou boucle shell).
 Lecture seule ; ne touche ni au moteur ni au juge. ."""

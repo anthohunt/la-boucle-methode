@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Checks that every skill folder is loadable by Claude Code (front-matter with name and description)."""
 import pathlib
 import re

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """plan_depart.py — l'étape « Plan de départ » du tableau de bord fusionne à l'ÉCRAN les 3 étapes du moteur
 Stratégie · Critique · Stratégie corrigée (le moteur, lui, ne change pas : les trois continuent d'exister).
 Données, rien d'inventé :

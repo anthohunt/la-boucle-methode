@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Fabrique un jeu de donnees SYNTHETIQUE pour le tableau de la boucle.
 
 Tout est invente : une bibliotheque municipale fictive (« Valbourg ») dont un petit modele doit tirer

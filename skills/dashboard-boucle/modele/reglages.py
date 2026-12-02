@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """reglages.py - les reglages du tableau de bord, lus une seule fois.
 
 Rien n'est ecrit en dur : tout vient de variables d'environnement, puis du fichier
