@@ -83,13 +83,34 @@ class DashboardEndToEnd(unittest.TestCase):
         self.assertIsInstance(etat, dict)
         self.assertIn("histoire", etat)
 
-    def test_defaults_without_any_input(self):
-        """With empty folders the generator still writes a page instead of crashing."""
+    def test_generer_also_writes_pass_state(self):
+        """The demo of the README works with generer.py alone: the page finds etat-passe.json."""
+        (self.demo / "tableau" / "etat-passe.json").unlink(missing_ok=True)
+        r = run(["generer.py"], env=self.env, cwd=MODELE)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        etat = json.loads((self.demo / "tableau" / "etat-passe.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(etat["histoire"]["passes"]), 4)
+
+    def test_missing_state_folder_is_an_error(self):
         with tempfile.TemporaryDirectory() as t:
-            env = {"DASH_MOTEUR": t + "/etat", "DASH_DIR": t + "/tableau", "DASH_TRANSCRIPTS": t + "/none"}
+            env = {"DASH_MOTEUR": t + "/absent", "DASH_DIR": t + "/tableau", "DASH_TRANSCRIPTS": ""}
+            r = run(["generer.py"], env=env, cwd=MODELE)
+            self.assertEqual(r.returncode, 2)
+            self.assertIn("DASH_MOTEUR", r.stderr)
+            self.assertFalse((pathlib.Path(t) / "tableau" / "index.html").exists())
+
+    def test_empty_state_folder_still_writes_a_page(self):
+        with tempfile.TemporaryDirectory() as t:
+            pathlib.Path(t, "etat").mkdir()
+            env = {"DASH_MOTEUR": t + "/etat", "DASH_DIR": t + "/tableau", "DASH_TRANSCRIPTS": ""}
             r = run(["generer.py"], env=env, cwd=MODELE)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertTrue((pathlib.Path(t) / "tableau" / "index.html").is_file())
+
+    def test_help(self):
+        r = run(["generer.py", "--help"], cwd=MODELE)
+        self.assertEqual(r.returncode, 0)
+        self.assertIn("DASH_MOTEUR", r.stdout)
 
 
 class RenameMachines(unittest.TestCase):
