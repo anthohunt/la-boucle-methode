@@ -1,6 +1,6 @@
 ---
 name: autoresearch-verifier
-description: "Define the objective metrics of an auto-research goal and score a model output against the frozen reference. Step 1 of autoresearch-pipeline: the verifier is the real, billable expertise. Triggers: 'define the metrics', 'how do we verify the goal', 'score against the golden', 'définis les métriques', 'construis le vérificateur'."
+description: "Define the objective metrics of an auto-research goal and score a model output against the frozen reference. Step 1 of autoresearch-pipeline: the verifier is where most of the domain expertise lies. Triggers: 'define the metrics', 'how do we verify the goal', 'score against the golden', 'définis les métriques', 'construis le vérificateur'."
 ---
 
 # Vérificateur : objectiver le but et noter

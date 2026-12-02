@@ -57,4 +57,4 @@ Ne pas l'utiliser pour une consigne écrite d'un coup sans boucle, sans score ch
 
 ## Exemple illustratif
 
-Réglage d'une consigne de tri « utile / pas utile » sur un petit modèle local, 100 cas d'entraînement et 100 mis de côté : départ 60 % ; ajout d'exemples en tête de consigne 89 % (entraînement seulement) ; règle contre le marketing déguisé 89 % / 89 % (meilleur) ; tour suivant trop strict 85 % ; tour d'après trop libéral 81 % (faux positifs de 7 à 35). Le tour 5 était l'optimum ; « un changement par tour + journal + arrêt sur régression » aurait arrêté là. (Chiffres d'illustration.)
+Réglage d'une consigne de tri « utile / pas utile » sur un petit modèle local, 100 cas d'entraînement et 100 mis de côté : tour 0 (départ) 60 % ; tour 1, ajout d'exemples en tête de consigne : 89 % (entraînement seulement) ; tour 2, règle contre le marketing déguisé : 89 % / 89 % (meilleur) ; tour 3, trop strict : 85 % ; tour 4, trop libéral : 81 % (faux positifs de 7 à 35). Le tour 2 était l'optimum ; « un changement par tour + journal + arrêt sur régression » aurait arrêté au tour 3 et gardé le tour 2. (Chiffres d'illustration.)
