@@ -29,6 +29,6 @@ Pour affiner une seule consigne à la main, voir `iterative-prompt-tuning`.
 
 ## Avant de commencer
 
-• Le but tient en une phrase et se mesure sans jugement humain.
-• Les cas existent en nombre suffisant (au moins quelques dizaines par catégorie rare) et couvrent aussi les cas piégeux : entrées vides, ambiguës, hostiles.
-• Quelqu'un décide du plancher de qualité et de l'échange qualité / vitesse / coût : c'est une décision humaine par cas d'usage, pas celle de la boucle.
+- Le but tient en une phrase et se mesure sans jugement humain.
+- Les cas existent en nombre suffisant (au moins quelques dizaines par catégorie rare) et couvrent aussi les cas piégeux : entrées vides, ambiguës, hostiles.
+- Quelqu'un décide du plancher de qualité et de l'échange qualité / vitesse / coût : c'est une décision humaine par cas d'usage, pas celle de la boucle.

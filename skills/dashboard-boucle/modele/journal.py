@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """journal.py — HISTOIRE PERSISTANTE de la boucle.
 
 Construit, a partir des SEULS fichiers persistants du moteur (jamais des transcriptions d'un run) :
@@ -491,12 +492,10 @@ def cycles_deux_niveaux(P, NOUVEAUX, etat, geste, dern, live, AUD, STRAT, PROP, 
         if examen and examen.get("verdict") == "nouvelle meilleure version":
             verdict = "progres"
             champ, champ_note, champ_cats = x.get("tag"), examen["note"], examen.get("cats") or {}
-            rc = examen.get("recorrection") or {}; vf = examen.get("verification") or {}
             dec = "Nouvelle meilleure : branche %s" % examen.get("num")
             echecs = 0
         elif examen and examen.get("verdict") == "echec examen":
             verdict = "echec_examen"; echecs += 1
-            rc = examen.get("recorrection") or {}
             dec = "Échec examen %d/2 · il faut +5" % echecs
         elif issue.startswith("aucune branche"):
             verdict = "sans_palier"
@@ -632,7 +631,7 @@ def entrainement_graphe(passes):
             x["titre"] = fr(x["_o"].get("changement") or "") or "essai"
             del x["_o"]
         jeux = {x["jeu"] for x in ap}
-        nom = "nuit invalidée" if "nuit-invalidee" in ch else "archive"
+        nom = "archive invalidée" if "invalidee" in ch else "archive"
         if len(jeux) == 1 and all(jeu_ok(x["jeu"], x["t"]) for x in ap):
             for x in ap:
                 x["archive"] = nom

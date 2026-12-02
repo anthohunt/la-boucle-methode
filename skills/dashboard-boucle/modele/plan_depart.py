@@ -1,11 +1,12 @@
+# SPDX-License-Identifier: Apache-2.0
 """plan_depart.py — l'étape « Plan de départ » du tableau de bord fusionne à l'ÉCRAN les 3 étapes du moteur
 Stratégie · Critique · Stratégie corrigée (le moteur, lui, ne change pas : les trois continuent d'exister).
 Données, rien d'inventé :
   - strategies.jsonl (persistant) : la stratégie définitive de chaque passe ;
   - le journal du workflow (runs */subagents/workflows/wf_*/journal.jsonl) : résultats « reflexion verdict tN » (stratégie avant
     critique), « critique verdict tN » (liste des critiques), « reflexion correction tN » (stratégie corrigée), et heures des agents.
-  Le bon run est celui dont la stratégie corrigée == la stratégie de strategies.jsonl pour cette passe (les runs d'une nuit
-  invalidée portent aussi des « t2 » : ils ne correspondent pas et sont ignorés).
+  Le bon run est celui dont la stratégie corrigée == la stratégie de strategies.jsonl pour cette passe (un run
+  abandonné peut porter le même numéro de passe : il ne correspond pas et est ignoré).
 Cache persistant : plan-depart.json (une entrée par passe + la signature de la stratégie) — survit à la disparition d'un run.
 Lecture seule côté moteur."""
 import glob, json, os, re

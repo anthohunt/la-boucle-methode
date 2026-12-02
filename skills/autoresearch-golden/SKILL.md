@@ -17,11 +17,11 @@ Produit la **vérité-terrain** d'une tâche : un échantillon traité par un gr
 
 ## Pièges
 
-• **Le golden est figé ensuite.** Bidouillé, la métrique ment.
-• **Relire un échantillon à la main.** Le gros modèle peut se tromper ; sur une tâche de distillation c'est tolérable (le but est de l'égaler), mais il faut le signaler.
-• **Données sensibles.** Signaler tout contenu identifiant (personnes, documents, signatures, visages) repéré dans l'échantillon ; garder local, ne rien envoyer à un tiers sans accord.
-• **Encodage.** Forcer UTF-8 partout.
-• **Fabrication de cas** : un cas fabriqué doit être contrôlé par du code (format, doublons contre les autres jeux) avant d'entrer dans un jeu.
+- **Le golden est figé ensuite.** Bidouillé, la métrique ment.
+- **Relire un échantillon à la main.** Le gros modèle peut se tromper ; sur une tâche de distillation c'est tolérable (le but est de l'égaler), mais il faut le signaler.
+- **Données sensibles.** Signaler tout contenu identifiant (personnes, documents, signatures, visages) repéré dans l'échantillon ; garder local, ne rien envoyer à un tiers sans accord.
+- **Encodage.** Forcer UTF-8 partout.
+- **Fabrication de cas** : un cas fabriqué doit être contrôlé par du code (format, doublons contre les autres jeux) avant d'entrer dans un jeu.
 
 ## Exemple de schéma
 

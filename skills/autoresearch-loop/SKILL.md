@@ -22,16 +22,16 @@ Ce skill ne recopie pas le moteur : pour un réglage précis, la documentation d
 
 ## Les acteurs
 
-• **Le sujet** : ce qu'on améliore (un petit modèle et son *harnais* : consigne, code d'aide, étapes).
-• **Le chercheur** : un agent (gros modèle) qui lit les fautes visibles du sujet et propose une version modifiée du harnais. Il n'écrit jamais dans le moteur, le barème, le juge ni les jeux.
-• **Le juge** : du code déterministe, caché du chercheur. Il fait tourner le sujet sur les cas, applique le comparateur, garde les notes cas par cas et ne rend au chercheur que ce qui est permis.
-• **Le chef de boucle** : le code du moteur. Il applique les règles ci-dessous ; un agent n'en décide jamais.
+- **Le sujet** : ce qu'on améliore (un petit modèle et son *harnais* : consigne, code d'aide, étapes).
+- **Le chercheur** : un agent (gros modèle) qui lit les fautes visibles du sujet et propose une version modifiée du harnais. Il n'écrit jamais dans le moteur, le barème, le juge ni les jeux.
+- **Le juge** : du code déterministe, caché du chercheur. Il fait tourner le sujet sur les cas, applique le comparateur, garde les notes cas par cas et ne rend au chercheur que ce qui est permis.
+- **Le chef de boucle** : le code du moteur. Il applique les règles ci-dessous ; un agent n'en décide jamais.
 
 ## Trois jeux de cas
 
-• **Entraînement visible** : le chercheur y lit les fautes. L'arbre d'essais y pousse.
-• **Examen scellé** : seul juge des progrès. Jamais lu par le chercheur ; seules des notes agrégées par catégorie sortent. Le fichier est protégé par empreinte.
-• **Vérification** : lot jamais utilisé pour choisir ; contrôle d'information contre la sur-adaptation à l'examen.
+- **Entraînement visible** : le chercheur y lit les fautes. L'arbre d'essais y pousse.
+- **Examen scellé** : seul juge des progrès. Jamais lu par le chercheur ; seules des notes agrégées par catégorie sortent. Le fichier est protégé par empreinte.
+- **Vérification** : lot jamais utilisé pour choisir ; contrôle d'information contre la sur-adaptation à l'examen.
 
 ## Le déroulement d'une passe
 
@@ -56,11 +56,11 @@ Ce skill ne recopie pas le moteur : pour un réglage précis, la documentation d
 ## Familles d'idées
 
 Chaque essai porte une famille. Exemples : retoucher la consigne ; le programme aide le modèle (code autour) ; relecture / vérification ; trier puis spécialiser par type d'entrée ; nouvelle famille nommée.
-• Le code tient l'archive par famille : meilleure version et essais de suite sans progrès.
-• **3 essais de suite sans progrès à l'entraînement : la famille est en impasse** (plus de place dans l'arbre sans justification nouvelle).
-• Chaque passe ouvre au moins une famille jamais essayée.
-• **Plateau : 2 passes sans progrès à l'examen** : étape de **divergence**, au moins trois approches structurellement différentes.
-• « Entraîner le modèle » et « changer de modèle » sont des familles **réservées** : seule la personne responsable les ouvre.
+- Le code tient l'archive par famille : meilleure version et essais de suite sans progrès.
+- **3 essais de suite sans progrès à l'entraînement : la famille est en impasse** (plus de place dans l'arbre sans justification nouvelle).
+- Chaque passe ouvre au moins une famille jamais essayée.
+- **Plateau : 2 passes sans progrès à l'examen** : étape de **divergence**, au moins trois approches structurellement différentes.
+- « Entraîner le modèle » et « changer de modèle » sont des familles **réservées** : seule la personne responsable les ouvre.
 
 ## Règles dures
 
@@ -80,9 +80,9 @@ Après un bon score seulement. Chaque mesure note ses **conditions** (machine, p
 
 ## Journal et suivi
 
-• Un **journal unique** du niveau 1 : une ligne par nœud (passe, nœud, parent, famille, changement en une phrase, notes par catégorie, décision, conditions de mesure). Lu par les agents (ne pas refaire une idée élaguée), par le tableau de bord et par la réflexion de niveau 2.
-• Suivi visuel : skill `dashboard-boucle`.
-• Un travail de longue durée se surveille avec une liste de suivi et un contrôle périodique qui relance ce qui est bloqué.
+- Un **journal unique** du niveau 1 : une ligne par nœud (passe, nœud, parent, famille, changement en une phrase, notes par catégorie, décision, conditions de mesure). Lu par les agents (ne pas refaire une idée élaguée), par le tableau de bord et par la réflexion de niveau 2.
+- Suivi visuel : skill `dashboard-boucle`.
+- Un travail de longue durée se surveille avec une liste de suivi et un contrôle périodique qui relance ce qui est bloqué.
 
 ## Exécution
 

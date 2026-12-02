@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """etat-passe.py — etapes des DEUX NIVEAUX (entrainement autonome puis examen). Ecrit <DASH_DIR>/etat-passe.json : ou en est la passe de la boucle, etape par etape.
 Lit le dernier run Workflow du moteur (journal + transcript de chaque agent). A lancer chaque minute (cron, minuteur systemd ou boucle shell).
 Lecture seule ; ne touche ni au moteur ni au juge. ."""
@@ -37,9 +38,18 @@ ETAPES = [
     ("recorrection", 2, "Recorrection", "Mêmes cas, autres postes", r"^(lance|attend) recorrection|^audit [a-z]+\d"),
     ("verification", 2, "Vérification", "Lot jamais utilisé pour choisir", r"^(lance|attend) lot de verification"),
     ("decision_n2", 2, "Nouvelle meilleure ?", "+5 à l'examen et à la recorrection", r"^$^"),
-    ("methode", 2, "Réflexion niveau 2", "Après 2 échecs : propositions, pause", r"^"),
+    ("methode", 2, "Réflexion niveau 2", "Après 2 échecs : propositions, pause", r"^(niveau ?2|reflexion niveau|methode|propositions?)\b"),
     ("memoire", 0, "Mémoire", "État et journal sauvés", r"^(sauve|journal|signale|note|hypoth|memoire)"),
 ]
+
+
+def classer(label):
+    """id de l'etape a laquelle appartient un label du moteur ; "autres" si aucune regle ne correspond."""
+    lb = re.sub(r" t\d+( \(essai \d\))?$", "", label)
+    for k, _, _, _, rx in ETAPES:
+        if re.search(rx, label) or re.search(rx, lb):
+            return k
+    return "autres"
 
 
 def _chantier():
@@ -71,13 +81,13 @@ def agent_info(d, aid):
     f = os.path.join(d, "agent-%s.jsonl" % aid)
     info = {"debut": None, "fin": None, "demande": "", "modele": None}
     try:
-        meta = json.load(open(os.path.join(d, "agent-%s.meta.json" % aid)))
+        meta = json.load(open(os.path.join(d, "agent-%s.meta.json" % aid), encoding="utf-8"))
         info["modele"] = meta.get("model")
     except Exception:
         pass
     try:
         users = []
-        for l in open(f):
+        for l in open(f, encoding="utf-8"):
             o = json.loads(l)
             t = ts(o.get("timestamp", ""))
             if t:
@@ -123,13 +133,13 @@ def main():
             sys_ = __import__("sys"); sys_.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import journal as J; doc["histoire"] = J.histoire()
         except Exception as ex:
             doc["histoire"] = {"erreur": str(ex)[:200], "passes": []}
-        json.dump(doc, open(OUT + ".tmp", "w"), ensure_ascii=False); os.replace(OUT + ".tmp", OUT)
+        json.dump(doc, open(OUT + ".tmp", "w", encoding="utf-8"), ensure_ascii=False); os.replace(OUT + ".tmp", OUT)
         return
     d = runs[-1]
     run = os.path.basename(d)
     lignes, fini = [], None
     lab = {}
-    for l in open(os.path.join(d, "journal.jsonl")):
+    for l in open(os.path.join(d, "journal.jsonl"), encoding="utf-8"):
         try:
             o = json.loads(l)
         except Exception:
@@ -147,13 +157,13 @@ def main():
     wfs = sorted([w for B in BASES for w in glob.glob(B + "/*/workflows/%s*.json" % run.split("-")[0])], key=os.path.getmtime)
     # un statut TERMINAL du workflow (arrete a la main, fini, en echec) vaut tout de suite
     try:
-        _st = json.load(open(wfs[-1])).get("status") if wfs else None
+        _st = json.load(open(wfs[-1], encoding="utf-8")).get("status") if wfs else None
         if _st in ("killed", "completed", "failed", "cancelled"): fini = _st
     except Exception:
         pass
     if wfs and time.time() - max(os.stat(f).st_mtime for f in glob.glob(d + "/*")) > 900:   # le plus recent seulement, et seulement si plus rien ne bouge
         try:
-            st = json.load(open(wfs[-1])).get("status")
+            st = json.load(open(wfs[-1], encoding="utf-8")).get("status")
             if st and st not in ("running", "pending"):
                 fini = st
         except Exception:
@@ -165,18 +175,13 @@ def main():
         if m: cour = int(m.group(1))
         x["tour"] = cour
     T = max([x["tour"] for x in lignes if x["tour"]] or [None]) if any(x["tour"] for x in lignes) else None
-    lignes_tous = lignes
     lignes = [x for x in lignes if x["tour"] == T] if T else lignes
     def construire(lignes):
       etapes = {k: {"id": k, "niveau": nv, "titre": ti, "desc": de, "agents": []} for k, nv, ti, de, _ in ETAPES}
       autres = {"id": "autres", "niveau": 0, "titre": "Autres", "desc": "Étapes non classées", "agents": []}
       for x in lignes:
-          lb = re.sub(r" t\d+( \(essai \d\))?$", "", x["label"])
-          cible = autres
-          for k, _, _, _, rx in ETAPES:
-              if re.search(rx, x["label"]) or re.search(rx, lb):
-                  cible = etapes[k]
-                  break
+          k = classer(x["label"])
+          cible = etapes[k] if k in etapes else autres
           info = agent_info(d, x["agent"]) if x["agent"] else {}
           fait = x["resultat"].get("fait") if isinstance(x["resultat"], dict) else None
           cible["agents"].append({
@@ -202,9 +207,6 @@ def main():
           deb = [x["debut"] for x in a if x["debut"]]
           fin = [x["fin"] for x in a if x["fin"]]
           e["debut"], e["fin"] = (min(deb) if deb else None), (max(fin) if fin and e["etat"] == "fait" else None)
-          if e["id"] == "mesure" and len(a) > 3:   # l'attente des mesures = des dizaines de petits sondages : on garde le dernier
-              e["sondages"] = len(a)
-              e["agents"] = a[-1:]
           if e is autres and not a:
               continue
           sortie.append(e)
@@ -212,24 +214,21 @@ def main():
     sortie = construire(lignes)
     etat = {}
     try:
-        etat = json.load(open(M + "journal-wf-etat.json"))
+        etat = json.load(open(M + "journal-wf-etat.json", encoding="utf-8"))
     except Exception:
         pass
     mesures = {}
     try:
-        mesures = json.load(open(reglages.DIR + "mesures-live.json"))
+        mesures = json.load(open(reglages.DIR + "mesures-live.json", encoding="utf-8"))
     except Exception:
         pass
     ch = etat.get("champion") or {}
-    tours = [int(m) for x in lignes for m in re.findall(r" t(\d+)", x["label"])]
     for mm in (mesures.get("mesures") or []):
         try:
-            g = json.load(open(M + "gestes/%s.json" % mm["tag"]))
+            g = json.load(open(M + "gestes/%s.json" % mm["tag"], encoding="utf-8"))
             mm["titre"], mm["description"] = g.get("titre"), g.get("description")
         except Exception:
             pass
-    try: LIB = json.load(open(reglages.DIR + "libelles.json"))
-    except Exception: LIB = {}
     try: PREF = _chantier().get("prefixe") or ""
     except Exception: PREF = ""
     # ---------------- ARCHITECTURE A DEUX NIVEAUX ----------------
@@ -245,8 +244,6 @@ def main():
     hp = HP.get(T) or {}
     n1 = etat.get("n1") if isinstance(etat.get("n1"), dict) and etat["n1"].get("tour") == T else {}
     ph = n1.get("phase") or ""
-    try: RS = json.load(open(reglages.DIR + "resumes-journal.json"))
-    except Exception: RS = {}
     def f1(x): return ("%.1f" % x).replace(".", ",") if isinstance(x, (int, float)) else "?"
     ess = hp.get("arbre") or []
     ex = hp.get("examen") or {}
@@ -301,10 +298,9 @@ def main():
             "examen": "si palier franchi", "recorrection": "si examen ≥ +5", "verification": "si nouvelle meilleure", "decision_n2": "si examen passé",
             "methode": "si 2 échecs à l'examen"}
     fini_cycle = hp.get("verdict") in ("sans_palier", "progres", "echec_examen")
-    rang = {e["id"]: i for i, e in enumerate(sortie)}
     for e in sortie:
         if e["id"] in COND and e["etat"] in ("avenir", "saute"):
-            inutile = e["etat"] == "saute" or (fini_cycle and not (e["id"] == "methode" and False))
+            inutile = e["etat"] == "saute" or fini_cycle
             if e["id"] in ("examen", "decision_n2") and hp.get("verdict") == "sans_palier": inutile = True
             if e["id"] in ("recorrection", "verification") and (hp.get("verdict") in ("sans_palier", "echec_examen")): inutile = True
             e["conditionnelle"] = True
@@ -335,11 +331,11 @@ def main():
     def _n(f):
         try: return sum(1 for l in open(f, encoding="utf-8") if l.strip())
         except Exception: return 0
-    try: courant = open(M + "donnees/COURANT.txt").read().strip()
+    try: courant = open(M + "donnees/COURANT.txt", encoding="utf-8").read().strip()
     except Exception: courant = ""
     TAILLE = {"complet": T_EXA, "verification": T_VER, "entrainement": T_ENT or ((_n(M + "ref/exemples-entrainement-lot01.jsonl") + _n(M + "donnees/" + courant)) or None)}
     # UNE barre par mesure en cours, nommee en francais (« Branche 2 : consigne corrigee... »), et sous chaque barre
-    # les 4 POSTES : combien de cas chacun a notes pour CETTE mesure, et s'il a un paquet en cours (file dynamique du juge :
+    # les POSTES (machines de mesure) : combien de cas chacun a notes pour CETTE mesure, et s'il a un paquet en cours (file dynamique du juge :
     # progres_juge.par_poste / en_cours, postes_etat).
     POSTES = mesures.get("postes") or []
     PE = mesures.get("postes_etat") or {}
@@ -401,7 +397,7 @@ def main():
         titre = tete.get("titre")
         for tt in (t, re.sub(r"p\d+$", "", t)):   # branche relancee (suffixe p1) -> titre de l'original
             try:
-                titre = titre or json.load(open(M + "gestes/%s.json" % tt)).get("titre")
+                titre = titre or json.load(open(M + "gestes/%s.json" % tt, encoding="utf-8")).get("titre")
             except Exception:
                 pass
         nom, passe = nom_mesure(t, gr, titre)
@@ -445,14 +441,14 @@ def main():
         if e["id"] in POUR and e["etat"] == "encours":
             q = [x for x in en_mesure if x["graine"] in POUR[e["id"]]]
             if q: e["progres"] = q
-    # run arrete -> plus aucune etape « en cours » cote moteur ; PILOTAGE MANUEL (pilotage.json, ecrit par le manager) :
+    # run arrete -> plus aucune etape « en cours » cote moteur ; PILOTAGE MANUEL (pilotage.json, ecrit a la main par l'operateur) :
     # {"annonce": "...", "etapes": {"id": "fait|encours|avenir|inutile"}} applique par-dessus (ex. examen lance a la main).
     if fini:
         for e in sortie:
             if e["etat"] == "encours": e["etat"] = "fait"
     annonce = None
     try:
-        pil = json.load(open(reglages.DIR + "pilotage.json"))
+        pil = json.load(open(reglages.DIR + "pilotage.json", encoding="utf-8"))
         if pil.get("run") in (None, run):
             annonce = pil.get("annonce")
             for e in sortie:
@@ -467,7 +463,7 @@ def main():
            "champion": {"tag": ch.get("tag"), "mesures": ch.get("mesures")}, "etapes": sortie, "mesures": mesures}
     tmp = OUT + ".tmp"
     from noms_postes import renommer
-    open(tmp, "w").write(renommer(json.dumps(doc, ensure_ascii=False)))
+    open(tmp, "w", encoding="utf-8").write(renommer(json.dumps(doc, ensure_ascii=False)))
     os.replace(tmp, OUT)
 
 if __name__ == "__main__":
