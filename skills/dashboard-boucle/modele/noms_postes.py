@@ -3,7 +3,6 @@
 Table dans `dashboard.config.json`, cle "noms_postes" : {"code": "nom affiche"}. Sans table, rien n'est renomme.
 Seules les VALEURS JSON sont renommees (un nom entre guillemets suivi de , ] ou }), jamais une cle.
 """
-import json
 import re
 
 import reglages

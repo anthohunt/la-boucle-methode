@@ -174,7 +174,6 @@ def main():
         if m: cour = int(m.group(1))
         x["tour"] = cour
     T = max([x["tour"] for x in lignes if x["tour"]] or [None]) if any(x["tour"] for x in lignes) else None
-    lignes_tous = lignes
     lignes = [x for x in lignes if x["tour"] == T] if T else lignes
     def construire(lignes):
       etapes = {k: {"id": k, "niveau": nv, "titre": ti, "desc": de, "agents": []} for k, nv, ti, de, _ in ETAPES}
@@ -207,9 +206,6 @@ def main():
           deb = [x["debut"] for x in a if x["debut"]]
           fin = [x["fin"] for x in a if x["fin"]]
           e["debut"], e["fin"] = (min(deb) if deb else None), (max(fin) if fin and e["etat"] == "fait" else None)
-          if e["id"] == "mesure" and len(a) > 3:   # l'attente des mesures = des dizaines de petits sondages : on garde le dernier
-              e["sondages"] = len(a)
-              e["agents"] = a[-1:]
           if e is autres and not a:
               continue
           sortie.append(e)
@@ -226,15 +222,12 @@ def main():
     except Exception:
         pass
     ch = etat.get("champion") or {}
-    tours = [int(m) for x in lignes for m in re.findall(r" t(\d+)", x["label"])]
     for mm in (mesures.get("mesures") or []):
         try:
             g = json.load(open(M + "gestes/%s.json" % mm["tag"], encoding="utf-8"))
             mm["titre"], mm["description"] = g.get("titre"), g.get("description")
         except Exception:
             pass
-    try: LIB = json.load(open(reglages.DIR + "libelles.json", encoding="utf-8"))
-    except Exception: LIB = {}
     try: PREF = _chantier().get("prefixe") or ""
     except Exception: PREF = ""
     # ---------------- ARCHITECTURE A DEUX NIVEAUX ----------------
@@ -250,8 +243,6 @@ def main():
     hp = HP.get(T) or {}
     n1 = etat.get("n1") if isinstance(etat.get("n1"), dict) and etat["n1"].get("tour") == T else {}
     ph = n1.get("phase") or ""
-    try: RS = json.load(open(reglages.DIR + "resumes-journal.json", encoding="utf-8"))
-    except Exception: RS = {}
     def f1(x): return ("%.1f" % x).replace(".", ",") if isinstance(x, (int, float)) else "?"
     ess = hp.get("arbre") or []
     ex = hp.get("examen") or {}
@@ -306,10 +297,9 @@ def main():
             "examen": "si palier franchi", "recorrection": "si examen ≥ +5", "verification": "si nouvelle meilleure", "decision_n2": "si examen passé",
             "methode": "si 2 échecs à l'examen"}
     fini_cycle = hp.get("verdict") in ("sans_palier", "progres", "echec_examen")
-    rang = {e["id"]: i for i, e in enumerate(sortie)}
     for e in sortie:
         if e["id"] in COND and e["etat"] in ("avenir", "saute"):
-            inutile = e["etat"] == "saute" or (fini_cycle and not (e["id"] == "methode" and False))
+            inutile = e["etat"] == "saute" or fini_cycle
             if e["id"] in ("examen", "decision_n2") and hp.get("verdict") == "sans_palier": inutile = True
             if e["id"] in ("recorrection", "verification") and (hp.get("verdict") in ("sans_palier", "echec_examen")): inutile = True
             e["conditionnelle"] = True

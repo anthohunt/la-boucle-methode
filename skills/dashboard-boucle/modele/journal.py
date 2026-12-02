@@ -491,12 +491,10 @@ def cycles_deux_niveaux(P, NOUVEAUX, etat, geste, dern, live, AUD, STRAT, PROP, 
         if examen and examen.get("verdict") == "nouvelle meilleure version":
             verdict = "progres"
             champ, champ_note, champ_cats = x.get("tag"), examen["note"], examen.get("cats") or {}
-            rc = examen.get("recorrection") or {}; vf = examen.get("verification") or {}
             dec = "Nouvelle meilleure : branche %s" % examen.get("num")
             echecs = 0
         elif examen and examen.get("verdict") == "echec examen":
             verdict = "echec_examen"; echecs += 1
-            rc = examen.get("recorrection") or {}
             dec = "Échec examen %d/2 · il faut +5" % echecs
         elif issue.startswith("aucune branche"):
             verdict = "sans_palier"
