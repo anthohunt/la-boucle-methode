@@ -44,5 +44,5 @@ Pour un vrai chantier : copier `modele/dashboard.config.example.json` dans le do
 
 • Le moteur `la-boucle-engine` écrit déjà une page simple (`python3 -m boucle tableau chantier.json`). Le tableau de ce skill est la version riche (frise, arbre, graphiques par catégorie) ; il lit un format de fichiers différent de celui du moteur (voir `modele/LISEZMOI.md`) et demande donc un petit script d'adaptation du journal du moteur vers ces fichiers. Cet adaptateur n'est pas fourni.
 • Les fichiers lus (journal de l'arbre, gestes, résultats de mesure…) sont ceux décrits dans `modele/LISEZMOI.md`. Si le moteur utilisé écrit un autre format, il faut un petit script d'adaptation : le tableau ne devine rien.
-• `etat-passe.py` sait lire, s'il y en a, les transcriptions de sessions Claude Code d'un workflow pour afficher la frise d'une passe en cours ; sans elles la frise reste vide et l'historique s'affiche quand même.
+• `etat-passe.py` sait lire les transcriptions de sessions Claude Code d'un workflow (seulement si `DASH_TRANSCRIPTS` les désigne) pour afficher la frise d'une passe en cours ; sans elles la frise reste vide et l'historique s'affiche quand même.
 • La répartition de la mesure sur plusieurs machines (`mesures-live.json`) est décrite, pas fournie : c'est un fichier que le dispositif de mesure écrit.

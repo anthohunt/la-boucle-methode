@@ -6,7 +6,8 @@ Rien n'est ecrit en dur : tout vient de variables d'environnement, puis du fichi
   DASH_MOTEUR      dossier d'etat de la boucle (journal-arbre.jsonl, gestes/, strategies.jsonl...)   defaut ./etat-boucle/
   DASH_DIR         dossier du tableau (resultats-moteur.jsonl, mesures-live.json, sorties)           defaut ./tableau/
   DASH_CONFIG      fichier de configuration                                                          defaut $DASH_DIR/dashboard.config.json
-  DASH_TRANSCRIPTS dossiers (separes par ':') des transcriptions de sessions Claude Code            defaut ~/.claude/projects (facultatif)
+  DASH_TRANSCRIPTS dossiers (separes par ':') des transcriptions de sessions Claude Code            defaut aucun : rien n'est lu (facultatif,
+                   par exemple ~/.claude/projects)
   DASH_JOURNAL_JUGE journal du juge (JSON par ligne) pour les lectures de l'arret sequentiel         defaut aucun (facultatif)
 """
 import json
@@ -31,7 +32,7 @@ def _projets(racines):
     return sortie
 
 
-TRANSCRIPTS = _projets([p for p in os.environ.get("DASH_TRANSCRIPTS", "~/.claude/projects").split(":") if p])
+TRANSCRIPTS = _projets([p for p in os.environ.get("DASH_TRANSCRIPTS", "").split(":") if p])
 JOURNAL_JUGE = os.environ.get("DASH_JOURNAL_JUGE") or None
 
 DEFAUTS = {

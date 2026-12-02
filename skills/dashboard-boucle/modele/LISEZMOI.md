@@ -17,7 +17,7 @@ Fichiers :
 | `DASH_MOTEUR` | dossier d'état de la boucle | `./etat-boucle/` |
 | `DASH_DIR` | dossier du tableau (entrées et sorties) | `./tableau/` |
 | `DASH_CONFIG` | fichier de configuration | `$DASH_DIR/dashboard.config.json` |
-| `DASH_TRANSCRIPTS` | dossiers de transcriptions Claude Code (séparés par `:`) | `~/.claude/projects` |
+| `DASH_TRANSCRIPTS` | dossiers de transcriptions Claude Code (séparés par `:`), par exemple `~/.claude/projects` ; lus seulement si la variable est définie | aucun |
 | `DASH_JOURNAL_JUGE` | journal du juge (JSON par ligne) pour l'arrêt séquentiel | aucun |
 
 `dashboard.config.json` : `titre`, `surtitre`, `intro`, `unite` (singulier, pluriel), `unite_vitesse`, `categories` (id → `nom`, `court`), `tailles` (entrainement, examen, verification), `progres_min`, `lien` (`{url, texte}`), `noms_postes`.
